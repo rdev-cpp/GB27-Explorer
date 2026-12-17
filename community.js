@@ -114,8 +114,13 @@ function frame(title,html){
   room.scrollTop=0
 }
 function userLabel(handle){return handle?'@'+esc(handle):t('Гость','Guest')}
+function avatarImg(url,cls='avatar'){
+  if(!url||!url.startsWith('https://avatars.githubusercontent.com/'))return ''
+  const sep=url.includes('?')?'&':'?'
+  return `<img class="${cls}" src="${esc(url+sep+'s=96')}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+}
 function profile(){
-  return `<div class="profile">${icon('people')}<span>${userLabel(community.handle)}</span>${community.moderator?'<small>'+t('Модератор','Moderator')+'</small>':''}
+  return `<div class="profile">${avatarImg(community.avatar,'avatar sm')||icon('people')}<span>${userLabel(community.handle)}</span>${community.moderator?'<small>'+t('Модератор','Moderator')+'</small>':''}
     <button type="button" id="account">${community.handle?t('Выйти','Sign out'):t('Войти через GitHub','Sign in with GitHub')}</button></div><div id="authHelp" hidden></div>`
 }
 function accountEvents(){
@@ -206,10 +211,11 @@ async function openNames(first){
   if(active==='rating'){
     const rows=community.ranking
     let place=0
-    body.innerHTML=`<div class="scoreTitle">${icon('trophy',21)}<strong>${t('Авторы имён','Name contributors')}</strong><span>${t('Принято','Accepted')}</span></div>`+rows.map(({name,points},index)=>{
-      if(!index||rows[index-1].points!==points)place=index+1
-      return `<div class="score"><small>${place}</small><strong>${userLabel(name)}</strong><b>${fmt(points)}</b></div>`
-    }).join('')+(!rows.length?state(t('В рейтинге пока никого нет.','No contributors ranked yet.')):'')+
+    body.innerHTML=`<div class="scoreTitle">${icon('trophy',21)}<strong>${t('Участники','Members')} · ${fmt(rows.length)}</strong><span>${t('Принято','Accepted')}</span></div>`+rows.map(({name,points,avatar,moderator},index)=>{
+      if(points>0&&(!index||rows[index-1].points!==points))place=index+1
+      const rank=points>0?place:'·'
+      return `<div class="score"><small class="${points>0&&place===1?'top':''}">${rank}</small>${avatarImg(avatar,'avatar lg')}<div class="memberInfo"><strong>${userLabel(name)}</strong>${moderator?'<em>'+t('Модератор','Moderator')+'</em>':''}</div><b>${fmt(points)}</b></div>`
+    }).join('')+(!rows.length?state(t('Пока никого нет.','No members yet.')):'')+
       `<p class="explain">${t('За каждое действующее имя — один балл. При замене балл переходит новому автору. Для отправки имён нужен вход через GitHub.','Each active name earns one point. Replacing it transfers the point to the new author. Sign in with GitHub to suggest names.')}</p>`
     return
   }
@@ -239,7 +245,7 @@ async function openNames(first){
       const reviewing=mod&&active==='pending',history=mod&&active==='history'
       const card=document.createElement('article')
       const url='#'+i+(k===4?'':'/'+k+'/'+j)
-      card.innerHTML=`<div class="entryHead"><b>${userLabel(entry.handle)}</b><small>${new Date(entry.created).toLocaleString(en?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})}</small><span>${entry.previous?t('Оспаривание','Dispute'):status[entry.status]}</span></div>
+      card.innerHTML=`<div class="entryHead">${avatarImg(entry.avatar,'avatar xs')}<b>${userLabel(entry.handle)}</b><small>${new Date(entry.created).toLocaleString(en?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})}</small><span>${entry.previous?t('Оспаривание','Dispute'):status[entry.status]}</span></div>
         <a href="${url}">${esc(full(i))} ${icon('right',14)}</a><code>${k===4?esc(sig):paint(sig)}</code>
         <div class="change">${entry.prior?'<s>'+esc(entry.prior)+'</s>'+icon('right',14):''}${reviewing?`<input class="edited" aria-label="${t('Исправить имя','Edit name')}" maxlength="64" value="${esc(entry.alias)}">`:'<strong>'+esc(entry.alias)+'</strong>'}${entry.previous?'<small>'+status[entry.status]+'</small>':''}</div>
         ${entry.note?'<p>'+esc(entry.note)+'</p>':''}
