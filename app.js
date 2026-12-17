@@ -1,6 +1,10 @@
 const $ = s=>document.querySelector(s)
 const main=$('main'), side=$('aside'), modal=$('dialog')
 const paths={
+  pencil:'m4 16 12-12a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4',
+  people:'M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 7m2 3a5 5 0 0 1 4 5v1',
+  flag:'M5 21V4c5-5 9 5 15 0v10c-6 5-10-5-15 0',
+  trophy:'M6 4h12v5c0 10-12 10-12 0zM6 6H2q0 6 5 6M18 6h4q0 6-5 6M12 17v4M8 21h8',
   menu:'M3 6h18M3 12h18M3 18h18',
   panel:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16',
   search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
@@ -68,9 +72,10 @@ function header(){
   $('#top').innerHTML=btn('menu','panel',t('Панель навигации','Navigation panel'))+
   `<a class="brand" href="#3302"><img width="38" height="38" src="mark.svg?skull" alt=""><b>GB27</b> Explorer</a>
   <button id="find">${icon('search',19)}<span>${t('Поиск по типам, методам, VA…','Search types, methods, VA…')}</span><kbd>Ctrl K</kbd></button>
-  <div class="tools">${btn('files','files',t('Файлы дампа','Dump files'),'<span>'+t('Файлы','Files')+'</span>')}
+  <div class="tools">${namesHeader()}${btn('files','files',t('Файлы дампа','Dump files'),'<span>'+t('Файлы','Files')+'</span>')}
   <div class="lang"><button id="ru" aria-pressed="${!en}">RU</button><button id="en" aria-pressed="${en}">EN</button></div>
   ${btn('theme',light?'moon':'sun',t('Сменить тему','Switch theme'))}</div>`
+  if($('#names'))$('#names').onclick=()=>openNames()
   $('#menu').onclick=()=>toggleSide()
   $('#shade').onclick=()=>toggleSide(true)
   $('#theme').onclick=()=>{light=!light;save('theme',light?'light':'dark');header()}
@@ -92,7 +97,7 @@ function catalog(){
 }
 function typeLink(i){
   const [name,ns,a,kind]=types[i]
-  return `<a class="leaf ${kind} ${i===id?'selected':''}" title="${esc(full(i)+' · '+assemblies[a]+' · #'+i)}" href="#${i}">${icon(kind,16)}<span>${esc(name)}</span></a>`
+  return `<a class="leaf ${kind} ${i===id?'selected':''}" title="${esc(full(i)+' · '+assemblies[a]+' · #'+i)}" href="#${i}">${icon(kind,16)}<span>${esc(name)}${aliasTag(i,4,0)}</span></a>`
 }
 matchMedia('(max-width: 800px)').addEventListener('change',()=>requestAnimationFrame(centerTree))
 function centerTree(){
@@ -106,7 +111,7 @@ function tree(center=false){
   const entries=favorites?[[t('Избранное','Favorites'),[...stars].filter(i=>types[i])]]:[...groups[assembly]]
   let html=''
   entries.forEach(([ns,ids],n)=>{
-    const shown=q?ids.filter(i=>full(i).toLowerCase().includes(q)):ids
+    const shown=q?ids.filter(i=>(full(i)+' '+aliasValue(i,4,0)).toLowerCase().includes(q)):ids
     if(!shown.length)return
     const expanded=q||favorites||openGroups.has(ns)
     html+=`<div class="namespace"><button class="group" data-n="${n}" aria-expanded="${!!expanded}" ${q||favorites?'disabled':''}>${icon(expanded?'down':'right',14)}${icon('files',17)}<span>${esc(ns||t('Глобальные','Global'))}</span><small>${shown.length}</small></button>`
@@ -165,6 +170,7 @@ async function route(){
   $('#toast').className=''
   const [a,b,c]=location.hash.slice(1).split('/')
   modal.close()
+  $('#community').close()
   toggleSide(true)
   main.classList.remove('scrolled')
   fileMode=a==='files'
@@ -194,8 +200,8 @@ async function route(){
     document.title=name+' · GB27 Explorer'
     const declaration=code.match(/^(?:\w+ )*(class|struct|interface|enum) .+/m)[0]
     main.innerHTML=`<div class="crumb trail">${icon('assembly',16)}<span>${esc(assemblies[ai])}</span>${icon('right',14)}<span>${esc(ns||t('Глобальные','Global'))}</span>${nest?icon('right',14)+'<span>'+esc(nest)+'</span>':''}${icon('right',14)}<strong>${esc(name)}</strong></div>
-      <div class="headline"><h1>${esc(name)}</h1><span class="badge ${kind}">${icon(kind,15)}${kind}</span>
-      <div class="actions">${btn('star','star',t('В избранное','Favorite'))}${btn('share','link',t('Копировать ссылку','Copy link'))}</div></div>
+      <div class="headline"><h1>${esc(name)}${aliasTag(id,4,0)}</h1><span class="badge ${kind}">${icon(kind,15)}${kind}</span>
+      <div class="actions">${nameAction(id,4,0)}${btn('star','star',t('В избранное','Favorite'))}${btn('share','link',t('Копировать ссылку','Copy link'))}</div></div>
       <div class="declaration"><code>${paint(declaration)}</code></div>
       <div class="meta"><span>TypeDefIndex <b>${id}</b></span><span>Token <b>${esc(token)}</b></span><span>Size <b>${esc(size)}</b></span></div>
       <div class="tabs">${[2,0,1,3,4,5].filter(k=>k===3?items[3].length:k!==5||struct).map(k=>`<a class="${k===tab?'active':''}" href="#${id}/${k}">${k<4?label(k)+'<small>'+fmt(items[k].length)+'</small>':icon(k===4?'code':'struct',16)+(k===4?'dump.cs':'il2cpp.h')}</a>`).join('')}</div>
@@ -229,14 +235,14 @@ function pager(total,current,go){
 }
 function table(){
   const q=$('#member').value.trim().toLowerCase(), mod=$('#access').value
-  const list=items[tab].filter(x=>x.text.toLowerCase().includes(q)&&(!mod||x.sig.split(' ').includes(mod)))
+  const list=items[tab].filter(x=>(x.text+' '+aliasValue(id,tab,x.j)).toLowerCase().includes(q)&&(!mod||x.sig.split(' ').includes(mod)))
   const labels=[[t('Поле','Field'),'Offset','Token'],[t('Свойство','Property'),'Get RVA','Set RVA'],[t('Метод','Method'),'RVA','VA','Token'],[t('Событие','Event'),'Token']][tab]
   const out=$('#rows')
   if(!list.length){out.innerHTML=state(q||mod?t('Совпадений нет','No matches'):t('Раздел пуст','No entries'));return}
   const col=Math.abs(sort)-2
   if(sort)list.sort((a,b)=>Math.sign(sort)*(col<0?a.sig.localeCompare(b.sig):(parseInt(a.cols[col],16)||0)-(parseInt(b.cols[col],16)||0)))
   const entries=list.slice(page*100,page*100+100)
-  out.innerHTML=`<div class="grid"><table><thead><tr>${labels.map((l,i)=>`<th><button data-sort="${i+1}">${l}${Math.abs(sort)===i+1?'<span class="sortIcon '+(sort>0?'asc':'')+'">'+icon('down',14)+'</span>':i===0?icon('sort',14):''}</button></th>`).join('')}<th></th></tr></thead><tbody>${entries.map((x,n)=>`<tr data-row="${n}" class="${x.j===target?'hit':''}"><td><button class="sig" title="${esc(x.sig)}"><code>${paint(x.sig)}</code></button></td>${x.cols.slice(0,labels.length-1).map((v,i)=>`<td><button class="address" data-key="${labels[i+1]}" title="${t('Копировать','Copy')} ${labels[i+1]}">${esc(v)}</button></td>`).join('')}<td><button class="rowcopy" title="${t('Копировать строку','Copy row')}" aria-label="${t('Копировать строку','Copy row')}">${icon('copy',15)}</button></td></tr>`).join('')}</tbody></table></div>`
+  out.innerHTML=`<div class="grid"><table><thead><tr>${labels.map((l,i)=>`<th><button data-sort="${i+1}">${l}${Math.abs(sort)===i+1?'<span class="sortIcon '+(sort>0?'asc':'')+'">'+icon('down',14)+'</span>':i===0?icon('sort',14):''}</button></th>`).join('')}<th></th></tr></thead><tbody>${entries.map((x,n)=>`<tr data-row="${n}" class="${x.j===target?'hit':''}"><td><button class="sig" title="${esc(x.sig)}"><code>${markedSig(x.sig,id,tab,x.j)}</code></button></td>${x.cols.slice(0,labels.length-1).map((v,i)=>`<td><button class="address" data-key="${labels[i+1]}" title="${t('Копировать','Copy')} ${labels[i+1]}">${esc(v)}</button></td>`).join('')}<td><div class="rowtools">${nameAction(id,tab,x.j)}<button class="rowcopy" title="${t('Копировать строку','Copy row')}" aria-label="${t('Копировать строку','Copy row')}">${icon('copy',15)}</button></div></td></tr>`).join('')}</tbody></table></div>`
   out.onclick=e=>{
     const button=e.target.closest('button')
     if(!button)return
@@ -249,7 +255,7 @@ function table(){
     if(button.matches('.sig')){
       const extra=row.nextElementSibling
       if(extra?.matches('.detail'))return extra.remove()
-      row.insertAdjacentHTML('afterend',`<tr class="detail"><td colspan="${labels.length+1}"><div><code>${paint(x.sig)}</code>${tab===2?'Offset '+esc(x.cols[3]):''}<button>${icon('link')} ${t('Копировать ссылку','Copy link')}</button></div></td></tr>`)
+      row.insertAdjacentHTML('afterend',`<tr class="detail"><td colspan="${labels.length+1}"><div><code>${markedSig(x.sig,id,tab,x.j)}</code>${tab===2?'Offset '+esc(x.cols[3]):''}<button>${icon('link')} ${t('Копировать ссылку','Copy link')}</button></div></td></tr>`)
       row.nextElementSibling.querySelector('button').onclick=()=>copy(location.href.split('#')[0]+'#'+id+'/'+tab+'/'+x.j)
     }
   }
@@ -289,7 +295,7 @@ function search(){
       return
     }
     $('#results').innerHTML=state(t('Поиск…','Searching…'))
-    timeout=setTimeout(()=>worker.postMessage({q,section,limit,serial}),120)
+    timeout=setTimeout(()=>worker.postMessage({q,section,limit,serial,aliases:community.names}),120)
   }
   $('.choices').onclick=e=>{if(e.target.dataset.k){section=+e.target.dataset.k;limit=60;run()}}
   $('#query').oninput=()=>{limit=60;run()}
@@ -298,7 +304,7 @@ function search(){
     const box=$('#results')
     if(error){box.innerHTML=err();return}
     if(!count){box.innerHTML=state(t('Ничего не найдено','No results'));return}
-    box.innerHTML='<small>'+t('Найдено','Results')+' · '+fmt(count)+'</small>'+results.map(([i,k,j,title])=>k===5?`<a href="#files/${i}/${j}"><span class="badge">${icon('file')}</span><span><code>${esc(title)}</code><small>${esc(files[i][0])} · ${fmt(j)}</small></span>${icon('right')}</a>`:`<a href="#${i}${k===4?'':'/'+k+'/'+j}"><span class="badge ${types[i][3]}">${icon(k===4?types[i][3]:k===2?'code':'enum')}</span><span><code>${esc(title)}</code><small>${esc(assemblies[types[i][2]]+' / '+full(i))}</small></span>${icon('right')}</a>`).join('')+(count>limit?'<button id="more">'+t('Показать ещё','Show more')+'</button>':'')
+    box.innerHTML='<small>'+t('Найдено','Results')+' · '+fmt(count)+'</small>'+results.map(([i,k,j,title])=>k===5?`<a href="#files/${i}/${j}"><span class="badge">${icon('file')}</span><span><code>${esc(title)}</code><small>${esc(files[i][0])} · ${fmt(j)}</small></span>${icon('right')}</a>`:`<a href="#${i}${k===4?'':'/'+k+'/'+j}"><span class="badge ${types[i][3]}">${icon(k===4?types[i][3]:k===2?'code':'enum')}</span><span><code>${esc(title)}${aliasTag(i,k,j)}</code><small>${esc(assemblies[types[i][2]]+' / '+full(i))}</small></span>${icon('right')}</a>`).join('')+(count>limit?'<button id="more">'+t('Показать ещё','Show more')+'</button>':'')
     box.scrollTop=limit===60?0:(limit-60)*64
     if($('#more'))$('#more').onclick=()=>{limit+=60;run()}
     box.onclick=e=>{if(e.target.closest('a'))modal.close()}
@@ -316,6 +322,7 @@ function search(){
 }
 modal.onclick=e=>{if(e.target===modal&&e.clientX!==undefined){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
 document.addEventListener('keydown',e=>{
+  if($('#community').open)return
   if(e.key==='Escape')toggleSide(true)
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&!e.target.matches('input,select')){
     e.preventDefault()
@@ -331,7 +338,7 @@ async function fileView(index,req,line){
   document.title=name+' · GB27 Explorer'
   side.innerHTML=`<div class="sidehead"><div class="sideTitle">${t('Файлы дампа','Dump files')}</div></div><nav class="filelist">${files.map(([s,b],i)=>`<a href="#files/${i}" class="leaf ${i===index?'selected':''}">${icon('file')}<span>${esc(s)}</span><small>${size(b)}</small></a>`).join('')}</nav><footer><a href="#${id??3302}">${icon('left')} ${t('К типам','Back to types')}</a></footer>`
   main.innerHTML=`<div class="crumb"><a href="#${id??3302}">${icon('left')} ${t('К типам','Back to types')}</a></div>
-  <div class="headline"><h1>${esc(name)}</h1>${btn('download','download',t('Скачать','Download'))}</div><div class="meta">${size(bytes)} · ${fmt(count)} ${t('строк','lines')}</div>
+  <div class="headline"><h1>${esc(name)}${aliasTag(id,4,0)}</h1>${btn('download','download',t('Скачать','Download'))}</div><div class="meta">${size(bytes)} · ${fmt(count)} ${t('строк','lines')}</div>
   <div class="toolbar">${input('inFile',t('Поиск по всему файлу','Search entire file'))}<span id="matches"></span></div><div id="rows"></div>`
   const download=$('#download')
   download.onclick=async()=>{
@@ -420,9 +427,11 @@ async function start(){
     const compare=new Intl.Collator('en',{numeric:true}).compare
     for(const group of groups)for(const ids of group.values())ids.sort((a,b)=>compare(types[a][0],types[b][0]))
     groups=groups.map(g=>new Map([...g].sort(([a],[b])=>a.localeCompare(b))))
+    await startNames()
     header()
     window.addEventListener('hashchange',route)
-    route()
+    await route()
+    window.dispatchEvent(new Event('namesReady'))
   }catch(e){main.innerHTML=err();console.error(e)}
 }
 start()

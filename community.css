@@ -1,0 +1,83 @@
+.alias{color:var(--accent);font-weight:500}
+h1 .alias{font-size:.77em}
+#names small{color:var(--accent);font-weight:650}
+.rowtools{display:flex;align-items:center;margin-right:5px}
+.rowtools button{padding:0 8px;color:var(--dim);height:34px;border-radius:6px;gap:4px}
+.rowtools .nameAction:hover,.challenge{color:var(--accent)}
+.challenge span{font:500 12px 'Segoe UI',sans-serif}
+#community{width:min(590px,94vw);margin:auto;max-height:88dvh}
+#community h2{color:var(--fg);font-size:21px;font-weight:650;letter-spacing:-.02em;margin:0}
+.roomTitle,.formActions,.profile,.roomTabs,.entryHead,.score,.scoreTitle,.change{display:flex;align-items:center;gap:10px}
+.roomTitle{padding:18px 22px 14px;justify-content:space-between}
+#exitRoom{width:32px;height:32px;margin-right:-6px}
+#community button{padding:8px 12px;font-weight:500}
+#community .primary{color:var(--bg);background:var(--accent);font-weight:650;padding-inline:18px}
+#community .primary:hover{filter:brightness(1.09)}
+#community button:disabled{opacity:.6}
+#community .profile{font-size:14px;line-height:20px;gap:7px;flex-wrap:wrap}
+#community>.profile{padding:0 22px 16px}
+#community .profile small{color:var(--green)}
+#community #account{margin-left:auto;color:var(--accent);font-size:13px;padding:5px}
+#community>#authHelp{padding:0 22px 16px}
+#authHelp,.explain{color:var(--dim);line-height:1.55;font-size:13px}
+#authHelp b{font-weight:500;color:var(--fg)}
+.roomTabs{margin:0;padding:0 22px;gap:19px;border-bottom:1px solid var(--line);flex-wrap:wrap;row-gap:2px}
+#community .roomTabs button{padding:9px 0;border-radius:0;color:var(--dim);border-bottom:2px solid transparent}
+#community .roomTabs button:hover{color:var(--fg);background:none}
+#community .roomTabs button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+#roomBody{padding:0 22px 18px}
+.scoreTitle,.score{padding:14px 0;border-bottom:1px solid var(--line)}
+.scoreTitle{font-size:13px;color:var(--dim);margin-top:5px}
+.scoreTitle svg,.score:nth-child(2) small{color:var(--gold)}
+.score b,.scoreTitle span,.entryHead span{margin-left:auto}
+.score b{font-weight:500;color:var(--fg)}
+.score small{width:21px;text-align:center}
+.explain{margin:16px 0 0}
+#suggest{padding:0 22px 22px}
+.context{background:var(--bg);border-radius:7px;padding:13px 15px;display:grid;gap:5px;line-height:1.55;overflow-wrap:anywhere}
+#suggest label{display:block;color:var(--fg);font-weight:550;margin-top:16px}
+#suggest label small{margin-left:4px}
+#community input,#community textarea{display:block;width:100%;margin-top:7px;border:1px solid var(--line2);border-radius:7px;padding:9px 11px;background:var(--bg);color:var(--fg);font:14px/1.5 'Segoe UI',sans-serif;resize:vertical;caret-color:var(--accent)}
+#community input{font-family:var(--mono)}
+#community input:focus,#community textarea:focus{border-color:var(--accent);outline:none}
+#preview:not(:empty){margin-top:7px;overflow-wrap:anywhere}
+#meter{display:block;text-align:right;margin:4px 0}
+.formActions{justify-content:flex-end;flex-wrap:wrap;margin-top:15px}
+.formActions:empty,.formError:empty{display:none}
+.formActions .block{margin-right:auto;font-size:12px;color:var(--dim)}
+#roomBody article{padding:19px 0 15px;overflow-wrap:anywhere}
+#roomBody article+article{border-top:1px solid var(--line2)}
+.entryHead{margin-bottom:13px;flex-wrap:wrap}
+.entryHead b{font:600 14px 'Segoe UI',sans-serif;color:var(--fg)}
+.entryHead span{color:var(--green);font-size:12px}
+#roomBody article a{font-size:13px;color:var(--dim);width:fit-content;margin-bottom:3px}
+#roomBody article a:hover{color:var(--accent);background:none}
+.change{margin:10px 0;font:15px var(--mono);color:var(--accent);flex-wrap:wrap}
+.change s,.change small{color:var(--dim)}
+#community .edited{margin:0;flex:1;min-width:145px;color:var(--accent)}
+#community .formError{font-size:13px;color:var(--accent)}
+#loadNames{margin:10px auto}
+@media(min-width:1101px) and (max-width:1380px){#names span{display:none}}
+@media(max-width:1100px){#names span,.challenge span{display:none}}
+@media(max-width:800px){.actions .challenge span{display:none}}
+@media(max-width:560px){
+  .headline{padding-right:115px}
+  .actions{gap:4px}
+  .rowtools button{height:28px;padding:0 6px}
+  td:first-child{padding-right:55px}
+  .detail td:first-child{padding:0}
+  .roomTabs{gap:4px 13px}
+  #community .roomTabs button{font-size:13px}
+  #community .formActions{gap:4px}
+  #community button{padding:7px}
+  #names{position:relative}
+  #names small{position:absolute;top:-3px;right:0;font-size:11px;background:var(--panel)}
+}
+@media(max-width:380px){
+  header{padding:0 5px}
+  .tools>button,#menu,#find{min-width:29px;width:29px;padding:0 4px}
+  .lang button{width:27px}
+  #community .formActions .block{padding:4px 2px}
+  #suggest,#roomBody{padding-inline:15px}
+  .roomTabs{gap:4px 10px;padding:0 15px}
+}

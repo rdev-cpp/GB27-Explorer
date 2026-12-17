@@ -30,6 +30,10 @@ onmessage = async ({data})=>{
   try {
     const [assemblies,types] = await get('catalog')
     const hits = [[],[],[],[]]
+    const byAlias = new Set()
+    for(const [id,k,j,name] of data.aliases||[]){
+      if((section<0||section===k)&&name.toLowerCase().includes(q))byAlias.add(id+'/'+k+'/'+j)
+    }
     let count = 0
     function add(score,id,k,j,title){
       count++
@@ -39,7 +43,8 @@ onmessage = async ({data})=>{
     if(section<0 || section===4){
       types.forEach(([name,ns,a,kind,base,len,token,nest],id)=>{
         const local = name.toLowerCase()
-        if([names[id],local,token.toLowerCase(),String(id)].includes(q)) add(0,id,4,0,name)
+        if(byAlias.has(id+'/4/0'))add(0,id,4,0,name)
+        else if([names[id],local,token.toLowerCase(),String(id)].includes(q)) add(0,id,4,0,name)
         else if(local.includes(q)) add(1,id,4,0,name)
         else if(names[id].includes(q)||nest.toLowerCase().includes(q)||assemblies[a].toLowerCase().includes(q)) add(3,id,4,0,name)
       })
@@ -51,6 +56,10 @@ onmessage = async ({data})=>{
       rows.forEach((list,id)=>{
         for(let j=0;j<list.length;j++){
           const text = list[j].toLowerCase()
+          if(byAlias.size&&byAlias.has(id+'/'+k+'/'+j)){
+            add(0,id,k,j,list[j].split('\t')[0])
+            continue
+          }
           if(!text.includes(q)) continue
           const sig = list[j].split('\t')[0]
           const key = sig.split(/\(|;| = | \{/)[0].split(' ').pop().toLowerCase()
