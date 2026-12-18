@@ -1,0 +1,38 @@
+.tabs{column-gap:clamp(16px,1.65vw,27px)}
+.crumb a:hover,footer a:hover,.dumpbar a:hover,.asmbar a:hover{color:var(--accent);background:none}
+.reltools{scroll-margin-top:16px}
+.reltools .select{max-width:48%}
+.relations h2{display:flex;align-items:center;gap:12px;margin:26px 0 0;padding:0 0 9px;border-bottom:1px solid var(--line2);font-size:14px;font-weight:600;color:var(--fg)}
+.relations h2 span,.relrow small,.morestats p,.baseline{font:13px/1.5 'Segoe UI',system-ui,sans-serif;color:var(--dim)}
+.relrow{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;border-bottom:1px solid var(--line);font:14px/1.55 var(--mono);padding:10px 4px;overflow-wrap:anywhere}
+.relrow:hover{background:var(--panel)}
+.relrow svg{align-self:center;color:var(--dim)}
+.relrow a{max-width:100%;min-width:0;color:var(--blue)}
+.relrow a span{min-width:0}
+.relrow a.attr,.relrow b{color:var(--green);font-weight:400}
+.relrow a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px;background:none}
+.layoutWarn{color:var(--gold)}
+.dumpbar,.asmbar{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:24px 0 16px}
+.dumpbar strong{font-size:18px;color:var(--fg);margin-right:auto}
+.dumpbar a,.asmbar a,.morestats summary{font-size:13px;color:var(--blue);cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 30px;margin:0 0 14px}
+.stats div{border-bottom:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.stats dt{color:var(--dim);font-size:13px}
+.stats dd{margin:0;color:var(--fg);font:16px var(--mono);white-space:nowrap}
+.asmbar{gap:10px;border-top:1px solid var(--line2);padding-top:22px}
+.asmbar select{width:auto;max-width:calc(100% - 34px);appearance:auto;font-size:16px;font-weight:600;color:var(--fg);margin:0;padding:0 8px 0 0;height:32px}
+.asmbar select:focus-visible{outline:2px solid var(--accent)!important}
+.asmbar a{margin-left:auto}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+.stats{gap:0 16px}
+.stats div{display:block}
+.stats dd{margin-top:4px}
+.dumpbar strong{width:100%}
+.dumpbar{gap:10px 14px}
+.toolbar.reltools{flex-direction:column;align-items:stretch;gap:8px}
+.toolbar.reltools .select,.toolbar.reltools .input{width:100%;max-width:none;flex:none}
+.toolbar.reltools select{color:var(--txt);padding:0 30px 0 36px}
+.toolbar.reltools .select svg:last-child{display:block}
+.relrow{font-size:13px;gap:4px 8px}
+}

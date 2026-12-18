@@ -88,7 +88,7 @@ function catalog(){
   side.innerHTML=`<div class="sidehead"><div class="sideTitle">${t('Обозреватель','Explorer')}${btn('favorites','star',t('Избранное','Favorites'))}</div>
   <label class="select assembly">${icon('assembly',18)}<select id="assembly" aria-label="${t('Сборка','Assembly')}">${assemblies.map((a,i)=>`<option value="${i}">${esc(a)}</option>`).join('')}</select>${icon('down')}</label>
   ${input('filter',t('Фильтр типов','Filter types'))}</div>
-  <nav></nav><footer>${icon('db',15)} GB27Dumper v2.3 <span>${fmt(types.length)} ${t('типов','types')}</span></footer>`
+  <nav></nav><footer>${icon('db',15)} <a href="#${id}/8">GB27Dumper v3.0</a> <span>${fmt(types.length)} ${t('типов','types')}</span></footer>`
   $('#assembly').value=assembly
   $('#assembly').onchange=e=>{assembly=+e.target.value;openGroups=new Set([groups[assembly].keys().next().value]);favorites=false;$('#filter').value='';tree()}
   $('#favorites').onclick=()=>{favorites=!favorites;$('#filter').value='';tree()}
@@ -192,19 +192,19 @@ async function route(){
     let tokens
     ;[code,struct,tokens]=blocks[type[9]]
     items=parse(code,tokens)
-    tab=[0,1,2,3,4,5].includes(+b)&&(+b!==5||struct)?+b:[2,0,1,3].find(k=>items[k].length)??4
+    tab=[0,1,2,3,4,5,6,7,8].includes(+b)&&(+b!==5||struct)?+b:[2,0,1,3].find(k=>items[k].length)??4
     target=items[tab]?.[+c]?+c:-1
     page=target>=0?Math.floor(target/100):0
     sort=0
     const [name,ns,ai,kind,base,size,token,nest]=type
     document.title=name+' · GB27 Explorer'
     const declaration=code.match(/^(?:\w+ )*(class|struct|interface|enum) .+/m)[0]
-    main.innerHTML=`<div class="crumb trail">${icon('assembly',16)}<span>${esc(assemblies[ai])}</span>${icon('right',14)}<span>${esc(ns||t('Глобальные','Global'))}</span>${nest?icon('right',14)+'<span>'+esc(nest)+'</span>':''}${icon('right',14)}<strong>${esc(name)}</strong></div>
+    main.innerHTML=`<div class="crumb trail">${icon('assembly',16)}<a href="#${id}/8/${ai}">${esc(assemblies[ai])}</a>${icon('right',14)}<span>${esc(ns||t('Глобальные','Global'))}</span>${nest?icon('right',14)+'<span>'+esc(nest)+'</span>':''}${icon('right',14)}<strong>${esc(name)}</strong></div>
       <div class="headline"><h1>${esc(name)}${aliasTag(id,4,0)}</h1><span class="badge ${kind}">${icon(kind,15)}${kind}</span>
       <div class="actions">${nameAction(id,4,0)}${btn('star','star',t('В избранное','Favorite'))}${btn('share','link',t('Копировать ссылку','Copy link'))}</div></div>
       <div class="declaration"><code>${paint(declaration)}</code></div>
       <div class="meta"><span>TypeDefIndex <b>${id}</b></span><span>Token <b>${esc(token)}</b></span><span>Size <b>${esc(size)}</b></span></div>
-      <div class="tabs">${[2,0,1,3,4,5].filter(k=>k===3?items[3].length:k!==5||struct).map(k=>`<a class="${k===tab?'active':''}" href="#${id}/${k}">${k<4?label(k)+'<small>'+fmt(items[k].length)+'</small>':icon(k===4?'code':'struct',16)+(k===4?'dump.cs':'il2cpp.h')}</a>`).join('')}</div>
+      <div class="tabs">${[2,6,0,1,3,7,4,5,8].filter(k=>k===3?items[3].length:k!==5||struct).map(k=>`<a class="${k===tab?'active':''}" href="#${id}/${k}">${k===6?icon('link',15)+t('Связи','Relations'):k===7?t('Метаданные','Metadata'):k===8?t('Дамп','Dump'):k<4?label(k)+'<small>'+fmt(items[k].length)+'</small>':icon(k===4?'code':'struct',16)+(k===4?'dump.cs':'il2cpp.h')}</a>`).join('')}</div>
       <section></section>`
     $('#share').onclick=()=>copy(location.href)
     $('#star').classList.toggle('saved',stars.has(id))
@@ -215,6 +215,12 @@ async function route(){
       if(favorites)tree()
     }
     $('.tabs .active').scrollIntoView({block:'nearest',inline:'nearest'})
+    if(tab>=6){
+      $('section').innerHTML=state(t('Загрузка…','Loading…'))
+      if(tab===8)await overview(req,assemblies[+c]?+c:ai)
+      else await relations(req)
+      return
+    }
     if(tab>=4)return sourceView(tab===4?code:struct)
     $('section').innerHTML=`<div class="toolbar">${input('member',t('Поиск в '+['полях','свойствах','методах','событиях'][tab]+'…','Search '+label(tab).toLowerCase()+'…'))}
       <label class="select">${icon('filter')}<select id="access" aria-label="${t('Модификатор','Modifier')}"><option value="">${t('Все модификаторы','All modifiers')}</option>${['public','private','internal','protected','static','virtual','override','abstract','readonly','const'].filter(w=>items[tab].some(x=>x.sig.split(' ').includes(w))).map(w=>'<option>'+w+'</option>').join('')}</select>${icon('down',15)}</label></div><div id="rows"></div>`
@@ -338,7 +344,7 @@ async function fileView(index,req,line){
   document.title=name+' · GB27 Explorer'
   side.innerHTML=`<div class="sidehead"><div class="sideTitle">${t('Файлы дампа','Dump files')}</div></div><nav class="filelist">${files.map(([s,b],i)=>`<a href="#files/${i}" class="leaf ${i===index?'selected':''}">${icon('file')}<span>${esc(s)}</span><small>${size(b)}</small></a>`).join('')}</nav><footer><a href="#${id??3302}">${icon('left')} ${t('К типам','Back to types')}</a></footer>`
   main.innerHTML=`<div class="crumb"><a href="#${id??3302}">${icon('left')} ${t('К типам','Back to types')}</a></div>
-  <div class="headline"><h1>${esc(name)}${aliasTag(id,4,0)}</h1>${btn('download','download',t('Скачать','Download'))}</div><div class="meta">${size(bytes)} · ${fmt(count)} ${t('строк','lines')}</div>
+  <div class="headline"><h1>${esc(name)}</h1>${btn('download','download',t('Скачать','Download'))}</div><div class="meta">${size(bytes)} · ${fmt(count)} ${t('строк','lines')}</div>
   <div class="toolbar">${input('inFile',t('Поиск по всему файлу','Search entire file'))}<span id="matches"></span></div><div id="rows"></div>`
   const download=$('#download')
   download.onclick=async()=>{
